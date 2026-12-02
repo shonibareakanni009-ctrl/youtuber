@@ -6,43 +6,33 @@ on:
       - release/v1.1.0
 
 permissions:
+  actions: read
   contents: write
+
+concurrency:
+  group: youtuber-release-v1.1.0
+  cancel-in-progress: true
 
 jobs:
   release:
-    name: Build and publish Youtuber 1.1.0
+    name: Publish Youtuber 1.1.0
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 15
     steps:
-      - name: Check out Youtuber source
-        uses: actions/checkout@v7
+      - name: Download the verified APK build
+        uses: actions/download-artifact@v4
         with:
-          ref: main
+          name: Youtuber-debug-APK
+          repository: ${{ github.repository }}
+          run-id: 46950225062
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: release-assets
 
-      - name: Set up Java 17
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Set up Gradle 8.13
-        uses: gradle/actions/setup-gradle@v6
-        with:
-          gradle-version: '8.13'
-
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v4
-
-      - name: Install Android SDK packages
+      - name: Prepare release asset
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
-
-      - name: Build Youtuber 1.1.0 APK
-        run: |
-          gradle --no-daemon clean :app:assembleDebug
-          mkdir -p release-assets
-          cp app/build/outputs/apk/debug/app-debug.apk release-assets/Youtuber-1.1.0.apk
+          test -f release-assets/app-debug.apk
+          mv release-assets/app-debug.apk release-assets/Youtuber-1.1.0.apk
+          ls -lh release-assets/Youtuber-1.1.0.apk
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
@@ -54,6 +44,7 @@ jobs:
           prerelease: false
           make_latest: true
           generate_release_notes: false
+          overwrite_files: true
           fail_on_unmatched_files: true
           files: release-assets/Youtuber-1.1.0.apk
           body: |
