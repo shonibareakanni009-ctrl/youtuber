@@ -1,0 +1,82 @@
+name: Publish Youtuber Release
+
+on:
+  push:
+    branches:
+      - release/v1.1.0
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish Youtuber 1.1.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out Youtuber source
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Build Youtuber 1.1.0 APK
+        run: |
+          gradle --no-daemon clean :app:assembleDebug
+          mkdir -p release-assets
+          cp app/build/outputs/apk/debug/app-debug.apk release-assets/Youtuber-1.1.0.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.1.0
+          target_commitish: 759d306305cbf8f411d7054c3ab30d2f02f217ab3dfc0fd0c3ab6885d7a7ed7a
+          name: Youtuber 1.1.0
+          draft: false
+          prerelease: false
+          make_latest: true
+          generate_release_notes: false
+          fail_on_unmatched_files: true
+          files: release-assets/Youtuber-1.1.0.apk
+          body: |
+            ## Youtuber 1.1.0
+
+            Youtuber is a lightweight Android WebView app for YouTube, YouTube Music, and the regular YouTube website.
+
+            ### What's new
+            - Local bookmarks and recently visited pages.
+            - Continue-browsing shortcut for the last opened page.
+            - Persistent WebView cookies and browser state restoration.
+            - Improved HTML5 full-screen playback with an in-app exit control.
+            - Device-default, desktop, and custom user-agent settings.
+            - System, light, and dark app themes.
+            - Offline and page-load error screens with retry.
+            - Optional downloads for ordinary website file links through Android DownloadManager.
+
+            ### Compatibility
+            - Minimum Android version: Android 7.0 (API 24).
+            - Requires the phone's installed Android System WebView provider.
+            - Updating Android System WebView or Chrome may improve compatibility on older phones.
+
+            ### Important notes
+            - No JavaScript is injected into YouTube pages and no JavaScript bridge is added.
+            - Download support is for normal file downloads exposed by websites. It does not extract YouTube video/audio streams or bypass DRM, subscriptions, ads, or regional restrictions.
+            - This is a debug-signed APK for testing, not a Play Store production-signed build.
