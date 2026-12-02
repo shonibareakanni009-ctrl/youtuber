@@ -74,3 +74,6 @@ Youtuber/
 ## Branding
 
 Youtuber is an independent third-party browser app. It is not affiliated with, endorsed by, or sponsored by YouTube or Google. YouTube and YouTube Music are trademarks of Google LLC.
+
+## Status
+[![Android APK](https://github.com/shonibareakanni009-ctrl/youtuber/actions/workflows/android-build.yml/badge.svg)](https://github.com/shonibareakanni009-ctrl/youtuber/actions/workflows/android-build.yml)
