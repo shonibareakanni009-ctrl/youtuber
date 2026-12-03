@@ -35,7 +35,7 @@ jobs:
           ls -lh release-assets/Youtuber-1.1.0.apk
 
       - name: Publish GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.1.0
           target_commitish: 759d306305cbf8f411d7054c3ab30d2f02f217ab3dfc0fd0c3ab6885d7a7ed7a
